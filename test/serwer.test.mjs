@@ -40,6 +40,11 @@ test('wyciąganie linku z tekstu udostępnienia', () => {
   assert.equal(W.wyciagnijLink('bez linku'), null);
 });
 
+test('rozwijanie przekierowań nie idzie na adresy prywatne', async () => {
+  assert.equal(await W.rozwinLink('http://127.0.0.1:1/x'), null);
+  assert.equal(await W.rozwinLink('http://10.0.0.1/x'), null);
+});
+
 test('nazwy serwisów i błędy po ludzku', () => {
   assert.equal(W.serwisZ('TikTok', ''), 'TikTok');
   assert.equal(W.serwisZ('Twitter', ''), 'X');

@@ -1,5 +1,5 @@
 // Wir — service worker: aplikacja działa od razu i bez sieci (sama strona; pobieranie wymaga serwera).
-const WERSJA = '1.0.0';
+const WERSJA = '1.0.1';
 const CACHE = 'wir-' + WERSJA;
 const PLIKI = ['./', 'index.html', 'css/app.css?v=' + WERSJA, 'js/app.js?v=' + WERSJA, 'manifest.webmanifest',
   'ikony/ikona-32.png', 'ikony/ikona-180.png', 'ikony/ikona-192.png', 'ikony/ikona-512.png'];

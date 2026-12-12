@@ -9,7 +9,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
 
-export const WERSJA = '1.0.0';
+export const WERSJA = '1.0.1';
 const PORT = Number(process.env.PORT || 18980);
 const DANE = process.env.WIR_DANE || './dane';
 const YTDLP = process.env.WIR_YTDLP || 'yt-dlp';
@@ -122,6 +122,28 @@ export function wyciagnijLink(tekst) {
   return u.href;
 }
 
+// Linki udostępniania (facebook.com/share/…, fb.watch, vm.tiktok.com…) to przekierowania.
+// Gdy yt-dlp ich nie rozpozna, idziemy za przekierowaniem jak przeglądarka i próbujemy z adresem docelowym.
+const UA_PRZEGLADARKI = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+export async function rozwinLink(url, { czas = 12000 } = {}) {
+  let biezacy = url;
+  for (let i = 0; i < 8; i++) {
+    let u; try { u = new URL(biezacy); } catch { return null; }
+    if (!/^https?:$/.test(u.protocol) || PRYWATNE.test(u.hostname)) return null;
+    let r;
+    try {
+      r = await fetch(biezacy, { redirect: 'manual', signal: AbortSignal.timeout(czas),
+        headers: { 'user-agent': UA_PRZEGLADARKI, accept: 'text/html,*/*', 'accept-language': 'pl,en;q=0.8' } });
+    } catch { return biezacy === url ? null : biezacy; }
+    try { r.body?.cancel(); } catch { /* */ }
+    const loc = r.headers.get('location');
+    if (r.status >= 300 && r.status < 400 && loc) { biezacy = new URL(loc, biezacy).href; continue; }
+    return biezacy;
+  }
+  return biezacy;
+}
+const doLogowania = (u) => /\/login|\/checkpoint|accounts\/login|\/signin/i.test(u || '');
+
 // ---------- serwisy (ładna nazwa z klucza ekstraktora yt-dlp) ----------
 const SERWISY = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', facebook: 'Facebook', twitter: 'X', reddit: 'Reddit',
   vimeo: 'Vimeo', twitch: 'Twitch', dailymotion: 'Dailymotion', pinterest: 'Pinterest', threads: 'Threads', soundcloud: 'SoundCloud',
@@ -139,6 +161,7 @@ export function serwisZ(extractor, url) {
 }
 
 // ---------- błędy yt-dlp po ludzku ----------
+const ostatniBlad = (t) => (String(t || '').split('\n').reverse().find((x) => x.startsWith('ERROR:')) || String(t || '').trim().split('\n').pop() || '').slice(0, 400);
 export function bladPoLudzku(stderr) {
   const t = String(stderr || '');
   const l = t.toLowerCase();
@@ -185,8 +208,13 @@ const podgladyCache = new Map();
 async function podglad(url) {
   const c = podgladyCache.get(url);
   if (c && teraz() - c.t < 10 * 60e3) return c.v;
-  const r = await uruchom(YTDLP, [...argumentyWspolne(), '-J', '--', url], { czas: 60e3 });
-  if (r.kod !== 0) throw Object.assign(new Error(bladPoLudzku(r.err)), { kod: 422 });
+  let r = await uruchom(YTDLP, [...argumentyWspolne(), '-J', '--', url], { czas: 60e3 });
+  if (r.kod !== 0 && /unsupported url/i.test(r.err)) {
+    const cel = await rozwinLink(url);
+    if (cel && cel !== url && !doLogowania(cel)) r = await uruchom(YTDLP, [...argumentyWspolne(), '-J', '--', cel], { czas: 60e3 });
+    else if (doLogowania(cel)) r.err = 'ERROR: login required';
+  }
+  if (r.kod !== 0) { console.error(`[podglad] ${url}: ${ostatniBlad(r.err)}`); throw Object.assign(new Error(bladPoLudzku(r.err)), { kod: 422 }); }
   let j; try { j = JSON.parse(r.out); } catch { throw Object.assign(new Error('Serwis zwrócił coś, czego nie rozumiem.'), { kod: 422 }); }
   if (j._type === 'playlist' && Array.isArray(j.entries)) j = j.entries.find(Boolean) || j;
   const wys = [...new Set((j.formats || []).map((f) => f.height).filter((h) => h && h >= 144))].sort((a, b) => b - a);
@@ -285,7 +313,7 @@ async function wykonaj(id) {
     db.prepare("UPDATE pobrania SET stan = 'pobieranie' WHERE id = ?").run(id);
     z.etap = 'pobieranie'; z.postep = 0;
     let czesc = 0, ostatni = -1, info = null, plik = null;
-    const r = await uruchom(YTDLP, [...argumentyPobrania(p.tryb, p.jakosc, kat), '--', p.url], {
+    const sciagnij = (adres) => uruchom(YTDLP, [...argumentyPobrania(p.tryb, p.jakosc, kat), '--', adres], {
       zadanie: z,
       naLinie: (l) => {
         if (l.startsWith('WIRINFO ')) {
@@ -311,6 +339,13 @@ async function wykonaj(id) {
         }
       },
     });
+    let r = await sciagnij(p.url);
+    if (r.kod !== 0 && !z.anulowane && /unsupported url/i.test(r.err)) {
+      const cel = await rozwinLink(p.url);
+      if (cel && cel !== p.url && !doLogowania(cel)) { console.log(`[pobieranie] ${p.url} → ${cel}`); r = await sciagnij(cel); }
+      else if (doLogowania(cel)) r.err = 'ERROR: login required';
+    }
+    if (r.kod !== 0 && !z.anulowane) console.error(`[pobieranie] ${p.url}: ${ostatniBlad(r.err)}`);
     if (z.anulowane) throw Object.assign(new Error('Anulowano.'), { anulowane: true });
     if (r.kod !== 0) throw new Error(bladPoLudzku(r.err));
     if (!plik || !fs.existsSync(plik)) {

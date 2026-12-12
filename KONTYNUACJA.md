@@ -22,3 +22,4 @@
 
 ## Stan
 - 1.0.0: pierwsza wersja.
+- 1.0.1: linki udostępniania (np. facebook.com/share/…) – gdy yt-dlp zwraca „Unsupported URL”, serwer idzie za przekierowaniami (UA przeglądarki, bez adresów prywatnych) i próbuje jeszcze raz z adresem docelowym; przekierowanie na logowanie = komunikat o ciasteczkach. Błędy yt-dlp trafiają do dziennika (`wir dziennik`). Pole linku ma 16 px (iPhone nie powiększa strony po dotknięciu).

@@ -157,7 +157,7 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
   border-radius: 999px; background: var(--szklo); border: 1px solid var(--linia); transition: border-color .25s, background .25s; }
 .reczny:focus-within { border-color: rgba(255, 211, 154, .3); background: rgba(255, 255, 255, .05); }
 .reczny-ikona { width: 17px; height: 17px; color: var(--bardzo-cichy); flex: none; }
-.reczny input { flex: 1; min-width: 0; height: 38px; border: 0; outline: 0; background: none; font-size: 14px; }
+.reczny input { flex: 1; min-width: 0; height: 38px; border: 0; outline: 0; background: none; font-size: 16px; }
 .reczny input::placeholder { color: var(--bardzo-cichy); }
 .reczny-btn { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border-radius: 50%; color: var(--zloto-jasne); background: rgba(242, 166, 90, .1); transition: transform .3s var(--sprezyna), background .2s; }
 .reczny-btn svg { width: 18px; height: 18px; }

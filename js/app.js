@@ -1,6 +1,6 @@
 // Wir — aplikacja. Wklejasz link, serwer pobiera, Ty zapisujesz do Zdjęć.
 'use strict';
-const WERSJA = '1.0.0';
+const WERSJA = '1.0.1';
 const API = (localStorage.getItem('wir.api') || 'https://188-68-247-201.sslip.io/wir-api').replace(/\/+$/, '');
 const $ = (s) => document.querySelector(s);
 const el = {
