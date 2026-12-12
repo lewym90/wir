@@ -1,0 +1,7 @@
+{
+  "name": "wir-serwer",
+  "private": true,
+  "type": "module",
+  "description": "Wir – pobieranie filmów z każdej platformy (yt-dlp + ffmpeg), bez bibliotek",
+  "engines": { "node": ">=24" }
+}

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wir</title>
+<meta name="description" content="Wklej link – Wir pobierze film z TikToka, Instagrama, YouTube, X i setek innych serwisów.">
+<meta name="theme-color" content="#050505">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wir">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikony/ikona-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<link rel="stylesheet" href="css/app.css?v=1.0.0">
+</head>
+<body>
+<canvas id="gwiazdy" aria-hidden="true"></canvas>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-ustawienia" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-zapisz" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol>
+  <symbol id="i-udostepnij" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol>
+  <symbol id="i-graj" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+  <symbol id="i-kosz" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-ponow" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+  <symbol id="i-nuta" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19.5 7"/></symbol>
+  <symbol id="i-wklej" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></symbol>
+</svg>
+
+<div id="aplikacja" class="aplikacja" data-ekran="start">
+  <header class="naglowek">
+    <div class="znak"><span class="znak-nazwa">WIR</span><span class="znak-pod">pobieranie</span></div>
+    <button class="ikona-btn ustawienia-btn" id="btn-ustawienia" aria-label="Ustawienia" hidden><svg><use href="#i-ustawienia"/></svg></button>
+  </header>
+
+  <main class="uklad">
+    <section class="scena">
+      <button class="dziura" id="dziura" data-stan="spoczynek" aria-label="Wklej link i pobierz">
+        <span class="poswiata"></span>
+        <span class="dysk-wrap tyl"><span class="dysk"></span></span>
+        <span class="halo"><span class="halo-obrot"></span></span>
+        <span class="horyzont">
+          <svg class="postep" viewBox="0 0 100 100" aria-hidden="true"><circle class="postep-tlo" cx="50" cy="50" r="48.5"/><circle class="postep-pasek" id="postep-pasek" cx="50" cy="50" r="48.5" pathLength="100"/></svg>
+          <span class="srodek" id="srodek"><svg class="srodek-ikona"><use href="#i-wklej"/></svg></span>
+        </span>
+        <span class="dysk-wrap przod"><span class="dysk"></span></span>
+      </button>
+      <p class="podpis" id="podpis">Dotknij, aby wkleić link</p>
+
+      <div class="tryby" id="tryby" role="group" aria-label="Co pobrać">
+        <div class="segment" role="radiogroup" aria-label="Rodzaj">
+          <button role="radio" data-tryb="wideo" aria-checked="true">Wideo</button>
+          <button role="radio" data-tryb="audio" aria-checked="false">Audio</button>
+          <span class="segment-tlo"></span>
+        </div>
+        <div class="jakosci" role="radiogroup" aria-label="Jakość">
+          <button role="radio" data-jakosc="najlepsza" aria-checked="true">Najlepsza</button>
+          <button role="radio" data-jakosc="720" aria-checked="false">720p</button>
+          <button role="radio" data-jakosc="480" aria-checked="false">480p</button>
+        </div>
+      </div>
+
+      <form class="reczny" id="reczny" autocomplete="off" novalidate>
+        <svg class="reczny-ikona"><use href="#i-link"/></svg>
+        <input id="pole-link" type="text" inputmode="url" placeholder="albo wklej link tutaj" aria-label="Link do filmu" enterkeyhint="go" spellcheck="false" autocapitalize="off">
+        <button type="submit" class="reczny-btn" aria-label="Pobierz"><svg><use href="#i-zapisz"/></svg></button>
+      </form>
+
+      <article class="karta" id="karta" hidden></article>
+    </section>
+
+    <section class="historia" id="historia" hidden>
+      <div class="historia-nag"><h2>Pobrane</h2><span class="historia-info" id="historia-info"></span></div>
+      <ul class="lista" id="lista"></ul>
+      <p class="pusto" id="pusto">Tu pojawią się pobrane filmy.<br>Pliki są na serwerze przez 24 godziny.</p>
+    </section>
+  </main>
+
+  <!-- logowanie -->
+  <section class="logowanie" id="logowanie" hidden>
+    <form id="form-logowanie" class="logowanie-form">
+      <p class="logowanie-tekst">Wpisz hasło ustawione na serwerze.<br>Urządzenie zostanie połączone na stałe.</p>
+      <input id="pole-haslo" type="password" placeholder="Hasło" autocomplete="current-password" required>
+      <button type="submit" class="btn-zloty" id="btn-polacz">Połącz</button>
+      <p class="blad" id="blad-logowania" role="alert"></p>
+    </form>
+  </section>
+</div>
+
+<!-- ustawienia -->
+<div class="arkusz-tlo" id="arkusz-tlo" hidden></div>
+<section class="arkusz" id="ustawienia" role="dialog" aria-modal="true" aria-labelledby="ust-tytul" hidden>
+  <div class="arkusz-uchwyt"></div>
+  <h2 id="ust-tytul">Ustawienia</h2>
+  <dl class="ust-info" id="ust-info"></dl>
+  <p class="ust-uwaga">Gdy Instagram albo YouTube każą się zalogować, dodaj ciasteczka na serwerze poleceniem <code>wir ciasteczka</code>.</p>
+  <div class="ust-przyciski">
+    <button class="btn-cichy" id="btn-wyczysc">Wyczyść historię</button>
+    <button class="btn-cichy btn-czerwony" id="btn-wyloguj">Odłącz to urządzenie</button>
+  </div>
+  <p class="ust-wersja" id="ust-wersja"></p>
+</section>
+
+<!-- podgląd -->
+<section class="podglad" id="podglad" hidden>
+  <button class="ikona-btn podglad-zamknij" id="podglad-zamknij" aria-label="Zamknij"><svg><use href="#i-x"/></svg></button>
+  <video id="podglad-wideo" controls playsinline preload="metadata"></video>
+  <audio id="podglad-audio" controls preload="metadata" hidden></audio>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="lot" id="lot" aria-hidden="true"></div>
+
+<script src="js/app.js?v=1.0.0"></script>
+</body>
+</html>
